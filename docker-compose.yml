@@ -43,7 +43,10 @@ services:
     networks:
       - retrylab
     healthcheck:
-      test: ["CMD-SHELL", "kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      # Full path: kafka-topics.sh is NOT on PATH in apache/kafka:3.8.0
+      # (the bare name exits 127, "not found", and the broker is wrongly
+      # reported unhealthy even though it starts fine).
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
       interval: 10s
       timeout: 5s
       retries: 6
