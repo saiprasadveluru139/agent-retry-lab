@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Agent Retry Lab — transaction service + gateway (single deployable).
+     Synthetic experiment only: a generic order workflow used to measure
+     agent-retry / duplicate-execution semantics. No real money moves,
+     no payment provider is involved, no ACH / fraud / transaction-
+     aggregation claims are made anywhere in this repo.
+     Spring Boot 3.3.5 / Java 17 — same stack as the topic-1 ingestion lab,
+     so the dedup and audit-verification patterns transfer directly.
+     NOTE: this file is only written here — it is NOT built by this task. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.sai</groupId>
+    <artifactId>agent-retry-lab</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <name>agent-retry-lab</name>
+    <description>Synthetic experiment: agent-retry / duplicate-execution
+        semantics for a generic order workflow (reserve, charge a synthetic
+        ledger, confirm). Gateway + transaction service in one deployable;
+        safeguards selected by LAB_IMPLEMENTATION (baseline | protected |
+        stronger). No real money, no payment provider.</description>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,13 @@
+# Agent Retry Lab — harness + evaluator dependencies.
+#
+# SYNTHETIC EXPERIMENT. Install in a Codespace / virtualenv with:
+#   pip install -r requirements.txt
+# No results exist yet; these packages only run the experiment.
+#
+# Loosely pinned (compatible-release ranges): the lab needs YAML
+# config parsing, HTTP calls to the Java service, and a PostgreSQL
+# driver for the evaluator. Nothing else.
+
+pyyaml>=6.0,<7
+requests>=2.32,<3
+psycopg[binary]>=3.1,<4

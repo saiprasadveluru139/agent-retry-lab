@@ -1,0 +1,67 @@
+# Agent Retry Lab — application config.
+# Synthetic experiment only: a generic order workflow used to measure
+# agent-retry / duplicate-execution semantics. No real money moves.
+#
+# Implementation is selected by env LAB_IMPLEMENTATION:
+#   baseline  — no idempotency, no state validation (naive retry is the agent's job)
+#   protected — idempotency-key store + state validation with optimistic versioning
+#   stronger  — protected + durable workflow state, recovery worker,
+#               reconciliation sweep, scripted-stand-in approval gate on charge
+# Datasource and Kafka come from the environment (see docker-compose.yml).
+# No secrets are stored in this file.
+server:
+  port: 8080
+
+spring:
+  application:
+    name: agent-retry-lab
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/retrylab}
+    username: ${SPRING_DATASOURCE_USERNAME:retrylab}
+    password: ${SPRING_DATASOURCE_PASSWORD:retrylab}
+    driver-class-name: org.postgresql.Driver
+  sql:
+    init:
+      # Creates the experiment tables (src/main/resources/schema.sql) if
+      # they do not exist yet. The evaluator reads those tables directly.
+      mode: always
+      schema-locations: classpath:schema.sql
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      # Exactly-once *effect* is verified by the audit log and the
+      # processed-events dedup, not by these settings — but idempotence +
+      # acks=all is the correct producer side.
+      acks: all
+      properties:
+        enable.idempotence: true
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: ${LAB_CONSUMER_GROUP:retry-lab-consumer}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: manual
+
+lab:
+  implementation: ${LAB_IMPLEMENTATION:baseline}
+  topic: orders.events
+  consumer-group: ${LAB_CONSUMER_GROUP:retry-lab-consumer}
+  # Directory for gateway audit receipts (gateway-<run_id>.jsonl).
+  audit-dir: ${AUDIT_DIR:./audit}
+  # Expected X-Agent-Key value. Empty (unset) means the gateway accepts
+  # any non-empty key — lab convenience only; the key is an agent
+  # identifier for this experiment, not a production credential.
+  agent-key: ${LAB_AGENT_KEY:}
+  # Charge-step approval gate (stronger only): delay after which the
+  # scripted stand-in approver approves. This simulates the gate; it is
+  # NOT a real operator study.
+  approval-delay-ms: 2000
+  # Reconciliation sweep interval (stronger only).
+  reconciliation-interval-ms: 30000
+  # Synthetic ledger charge amount, in synthetic units. The ledger is a
+  # balance table in the experiment database; no real money moves.
+  ledger-charge-amount: 100

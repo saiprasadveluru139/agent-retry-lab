@@ -1,0 +1,5 @@
+# agent-retry-lab Python agent + tool broker.
+# Untested here: these pins were not installed or executed in this workspace.
+openai>=1.0
+requests>=2.0
+pyyaml>=6.0

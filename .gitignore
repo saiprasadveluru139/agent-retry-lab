@@ -1,0 +1,28 @@
+# Agent Retry Lab .gitignore
+# Secrets / local environment
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Java / Maven build output
+target/
+*.class
+
+# Logs
+*.log
+
+# Audit logs are per-run outputs, not committed — only results CSVs are
+# committed (see experiment design §3.4 / §10). The audit/ directory
+# itself stays; only the .jsonl run files are ignored.
+audit/*.jsonl
+
+# OS / editor / JS artefacts
+.DS_Store
+.idea/
+node_modules/
+
+# NOTE: results/*.csv are deliberately NOT ignored — results CSVs are
+# committed per run batch, including the results template.

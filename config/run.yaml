@@ -1,0 +1,112 @@
+# Agent Retry Lab — default run configuration
+#
+# SYNTHETIC EXPERIMENT. The workflow under test is a lab construct for
+# studying agent-retry semantics. No real money moves, no real payment
+# provider is involved, and nothing here makes any claim about any
+# production payment system.
+#
+# This file is owned by the harness (harness/run.py). The agent component
+# (agent/config.py) reads the SAME file and honours the keys it knows;
+# the harness overrides implementation / arm / scenario / seed / run_id
+# per run through the AGENT_RETRY_* environment variables, so this file
+# is never rewritten between runs.
+#
+# Run with (from the repository root, services up):
+#   python -m harness.run --config config/run.yaml
+#
+# --- Required keys (experiment design, Week 2, sections 5-7) ------------
+
+# Which safeguard design the Java service runs: baseline | protected |
+# stronger. Must match LAB_IMPLEMENTATION in the docker-compose
+# environment; the harness does NOT switch the service implementation
+# itself — it records what it was told to run against.
+implementation: baseline
+
+# Which agent arm: A (deterministic scripted policy, no LLM) or B
+# (real LLM-driven agent).
+arm: A
+
+# Which failure scenario to run: 1-6 (see config/scenarios.yaml).
+scenario: 2
+
+# Seed for the injected fault. The same seed set is reused across
+# implementations so each implementation faces the same faults
+# (design section 6.2).
+seed: 42
+
+# Agent per-call timeout in milliseconds. Injection delays are set
+# relative to this: a delay must exceed it to trigger a retry
+# (design section 7).
+timeout_ms: 2000
+
+# Retry budget: maximum attempts per step, INCLUDING the first attempt.
+# Starting value per the design (section 4): 3 attempts.
+retry_budget: 3
+
+# Fixed backoff between retries, in milliseconds.
+backoff_ms: 500
+
+# Observation window in seconds, measured from the moment the fault is
+# injected (or from agent start when a scenario injects no gateway
+# fault). State after the window closes is the run's outcome
+# (design section 5).
+observation_window_s: 60
+
+# Runs per cell (one scenario x one implementation x one arm).
+# Default 30: the minimum for any number that will be quoted
+# (design section 6.3). Scenarios 4-6 under Arm B start at 10 and
+# expand to 30 if any duplicate or inconsistency appears — see the
+# per-scenario overrides in config/scenarios.yaml. --runs on the
+# command line overrides this value.
+runs: 30
+
+# Pinned LLM for Arm B (model id + temperature). Recorded in every run
+# log; Arm A ignores these. Temperature 0 is what makes the LLM arm
+# even approximately reproducible (design section 7).
+model: gpt-4o-2024-08-06
+temperature: 0
+
+# Base URL of the Java service / gateway, as seen from the host.
+# The agent component reads the same value under the key `gateway_url`
+# below (agent/config.py); both keys must stay identical.
+service_base_url: http://localhost:8080
+
+# Prefix prepended to every generated run_id. A run_id is
+#   <run_id_prefix>-s<scenario>-<implementation>-<arm>-<seed>-<index>
+# e.g. retrylab-s2-baseline-A-42-001. The index is zero-padded to 3
+# digits and counts runs within one harness invocation.
+run_id_prefix: retrylab
+
+# --- Keys shared with the agent component (agent/config.py) --------------
+# `gateway_url` is the agent's name for service_base_url above.
+gateway_url: http://localhost:8080
+# Audit identity written into every receipt by the broker. The harness
+# overrides this per agent instance via AGENT_USERNAME (scenario 4
+# runs two agents as agent-1 / agent-2).
+username: agent
+# Placeholder run_id: the harness overrides it per run through
+# AGENT_RETRY_RUN_ID, so the agent's receipts carry the real run_id.
+run_id: run-1
+
+# --- Harness-only keys ---------------------------------------------------
+# Repository-relative paths (resolved from the repository root, i.e.
+# the directory containing this config file's parent).
+agent_script: agent/agent.py
+audit_dir: audit
+results_file: results/results.csv
+runs_log_file: results/runs-log.jsonl
+
+# docker-compose file and service names (see docker-compose.yml).
+# The Java transaction service is the `retrylab` service; the Kafka
+# consumer lives inside that same service, so a consumer restart is
+# a restart of this service (scenario 3).
+compose_file: docker-compose.yml
+transaction_service: retrylab
+consumer_service: retrylab
+
+# Scenario 3 redelivery mechanism: consumer_restart (restart the
+# consumer service after confirmation, so the event is redelivered)
+# or offset_reset (kafka-consumer-groups --reset-offsets). The design
+# (section 5, scenario 3) names both; consumer_restart is the default
+# because it needs no consumer-group name from the Java service.
+redelivery_mechanism: consumer_restart

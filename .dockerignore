@@ -1,0 +1,8 @@
+# Agent Retry Lab .dockerignore — keep the build context small and
+# keep run outputs / secrets out of the Java service image.
+.git
+target
+__pycache__
+audit
+results
+.env

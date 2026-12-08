@@ -1,0 +1,1 @@
+run_id,scenario,implementation,arm,seed,n,duplicate_reservations,duplicate_charges,duplicate_confirmations,duplicate_rate,correct_final_state_pct,recovery_time_s_median,recovery_time_s_min,recovery_time_s_max,unresolved_count,inconsistent_count,latency_p50_ms,latency_p95_ms,overhead_pct,retries_attempted,re_read_state,abandoned,replay_match,notes
