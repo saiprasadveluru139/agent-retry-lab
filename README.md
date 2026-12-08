@@ -182,6 +182,10 @@ agent-retry-lab/
   key the broker sends as `X-Agent-Key`. Lab only: with `LAB_AGENT_KEY`
   unset on the service, any non-empty value is accepted; use the dev value
   from `.env.example` (`retrylab-dev`).
+- `POSTGRES_PASSWORD` environment variable — required to run the harness /
+  evaluator (the evaluator reads PostgreSQL and the password has no
+  default in code). Dev value from `.env.example` (`retrylab-dev-only`),
+  matching the compose stack.
   No secrets are committed to this repository; keys are supplied via
   environment variables only.
 
@@ -198,7 +202,11 @@ fix ownership afterwards (`sudo chown -R $(whoami) audit`).
 
 ### Run one experiment
 
+Set the database password first — the evaluator reads PostgreSQL and the
+password has no default in code (it must match the compose stack):
+
 ```bash
+export POSTGRES_PASSWORD=retrylab-dev-only
 python -m harness.run --config config/run.yaml
 ```
 
