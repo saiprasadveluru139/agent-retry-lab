@@ -63,13 +63,13 @@ kills/restarts the service.
 
 ```bash
 export AGENT_KEY="<agent key>"
-export OPENAI_API_KEY="<OpenAI API key>"
+export GROQ_API_KEY="<Groq API key>"
 python3 agent.py            # arm: B in config/run.yaml
 ```
 
-Arm B uses GPT-4o pinned: model id `gpt-4o-2024-08-06`, temperature 0,
-the fixed system prompt in `prompts.py`. If `OPENAI_API_KEY` is absent,
-Arm B exits with `blocked: OPENAI_API_KEY not set` and performs no run
+Arm B uses Groq Llama 3.3 70B pinned: model id `llama-3.3-70b-versatile`, temperature 0,
+the fixed system prompt in `prompts.py`. If `GROQ_API_KEY` is absent,
+Arm B exits with `blocked: GROQ_API_KEY not set` and performs no run
 — it never fakes a run or a result. Every run's metadata output records
 the model id, temperature, and the SHA-256 hash of the system prompt.
 Tool calls go through the same broker and the same retry policy as
@@ -89,7 +89,7 @@ Arm A; scenario 4 runs two LLM agents concurrently on the same order.
 | `retry_budget` | max attempts per step, **including the first** | `3` |
 | `backoff_ms` | fixed backoff between retries | `500` |
 | `observation_window_s` | observation window (read by the harness) | `60` |
-| `model` | LLM model id | `gpt-4o-2024-08-06` |
+| `model` | LLM model id | `llama-3.3-70b-versatile` |
 | `temperature` | LLM temperature | `0` |
 | `runs` | runs per invocation | `1` |
 | `run_id` | string, names the audit file and the run | `run-1` |
@@ -103,7 +103,7 @@ Environment overrides: `GATEWAY_URL`, `AGENT_RETRY_IMPLEMENTATION`,
 `AGENT_RETRY_MODEL`, `AGENT_RETRY_TEMPERATURE`, `AGENT_RETRY_RUNS`,
 `AGENT_RETRY_RUN_ID`, `AGENT_USERNAME`, `AGENT_RETRY_CONFIG` (config
 path), `AUDIT_DIR` (audit output directory). Secrets are env-only:
-`AGENT_KEY` (gateway) and `OPENAI_API_KEY` (Arm B). Neither is ever
+`AGENT_KEY` (gateway) and `GROQ_API_KEY` (Arm B). Neither is ever
 printed or written to an audit receipt.
 
 ## Audit receipts

@@ -11,7 +11,7 @@ moves and no claim is made about any production payment system.
 
 Secrets: no secret is ever stored in this config. The gateway agent key
 is read from the ``AGENT_KEY`` environment variable by ``broker.py``
-only, and the LLM key from ``OPENAI_API_KEY`` by ``agent.py`` only.
+only, and the LLM key from ``GROQ_API_KEY`` by ``agent.py`` only.
 Neither is ever printed.
 """
 
@@ -35,7 +35,7 @@ DEFAULTS = {
     "retry_budget": 3,
     "backoff_ms": 500,
     "observation_window_s": 60,
-    "model": "gpt-4o-2024-08-06",
+    "model": "llama-3.3-70b-versatile",
     "temperature": 0,
     "runs": 1,
     "run_id": "run-1",
@@ -85,7 +85,7 @@ class Config:
     retry_budget: int = 3
     backoff_ms: int = 500
     observation_window_s: int = 60
-    model: str = "gpt-4o-2024-08-06"
+    model: str = "llama-3.3-70b-versatile"
     temperature: float = 0
     runs: int = 1
     run_id: str = "run-1"

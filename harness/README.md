@@ -43,7 +43,7 @@ python -m harness.run --config config/run.yaml --scenario 2 \
     --implementation protected --arm B --runs 30
 
 # Arm B needs the LLM key in the environment (never in a file):
-export OPENAI_API_KEY=...
+export GROQ_API_KEY=...
 ```
 
 The Java service implementation (baseline / protected / stronger) is
@@ -148,5 +148,5 @@ cherry-pick.
   "implementation","arm","step","detail"}`; status values
   `ok|timeout|rejected|duplicate_replay|error`.
 - No secrets are ever stored in config or code. The LLM key comes
-  from `OPENAI_API_KEY`, the database password from
+  from `GROQ_API_KEY`, the database password from
   `POSTGRES_PASSWORD` / `DATABASE_URL`, both via environment only.

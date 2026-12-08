@@ -176,7 +176,7 @@ agent-retry-lab/
 - Maven
 - Docker (for PostgreSQL and Kafka via docker-compose)
 - Python 3.11+
-- `OPENAI_API_KEY` environment variable — required for **Arm B only**
+- `GROQ_API_KEY` environment variable — required for **Arm B only**
   (the LLM-driven arm). **Arm A needs no key.** No secrets are committed to
   this repository; the LLM key is supplied via environment variable only.
 
@@ -217,7 +217,7 @@ see [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
 | Retry budget | Starting value 3 attempts (baseline: naive retry up to a fixed maximum with fixed backoff); protected / stronger use a bounded retry budget with backoff and a per-operation timeout budget |
 | Backoff | Starting value 500 ms fixed backoff (baseline); exponential backoff in protected / stronger; exact values recorded per run |
 | Observation window | Starting value 60 s after injection; state after the window closes is the run's outcome |
-| Model (Arm B) | `gpt-4o-2024-08-06`, pinned |
+| Model (Arm B) | `llama-3.3-70b-versatile` (Groq), pinned |
 | Temperature (Arm B) | 0 |
 
 All parameters are recorded per run. The same workload (identical

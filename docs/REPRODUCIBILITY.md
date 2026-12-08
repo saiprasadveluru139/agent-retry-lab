@@ -36,7 +36,7 @@ No single run is a result.
    ```
 3. If the cell is an Arm B cell, set the LLM key (Arm A needs no key):
    ```bash
-   export OPENAI_API_KEY=<your key>
+   export GROQ_API_KEY=<your key>
    ```
    The key is supplied via environment variable only and is never committed.
 4. Re-run the exact config with the exact seed and fresh state:

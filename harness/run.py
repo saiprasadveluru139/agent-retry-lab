@@ -169,7 +169,7 @@ def launch_agent(repo_root: Path, config: dict, run_id: str, order_id: str,
     supports, plus AGENT_RETRY_ORDER_ID (the order id the harness
     assigned to this run — the agent's create_order tool sends it in
     the request body, per agent/broker.py). The LLM key, when Arm B
-    needs one, comes from the ambient OPENAI_API_KEY environment
+    needs one, comes from the ambient GROQ_API_KEY environment
     variable; it is never set or printed here.
     """
     env = dict(os.environ)

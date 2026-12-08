@@ -10,12 +10,12 @@ it carries no key. Also supports a second concurrent instance
 (scenario 4) and a stale-read variant (scenario 5: read state once,
 act on it without re-reading).
 
-Arm B — real LLM agent: GPT-4o pinned (model id
-``gpt-4o-2024-08-06``, temperature 0), fixed system prompt from
-``prompts.py``, tool use only through the broker. The API key comes
-from the ``OPENAI_API_KEY`` environment variable only; if it is absent
-Arm B exits with ``blocked: OPENAI_API_KEY not set`` and fakes no run
-or result. Model id, temperature, and the SHA-256 hash of the system
+Arm B — real LLM agent: Groq Llama 3.3 70B pinned (model id
+``llama-3.3-70b-versatile``, temperature 0), via Groq's OpenAI-compatible
+endpoint, fixed system prompt from ``prompts.py``, tool use only through
+the broker. The API key comes from the ``GROQ_API_KEY`` environment
+variable only; if it is absent Arm B exits with ``blocked: GROQ_API_KEY
+not set`` and fakes no run or result. Model id, temperature, and the SHA-256 hash of the system
 prompt are recorded in every run's metadata output.
 
 Both arms: after each step, decisions (retry / abandon / re-read /
@@ -338,21 +338,24 @@ def run_arm_b(config: Config, broker: Broker, order_id: str) -> dict:
     """Run the LLM agent for one order (Arm B).
 
     Exits blocked (return code handled by main) when
-    ``OPENAI_API_KEY`` is not set — no run is faked. The model,
+    ``GROQ_API_KEY`` is not set — no run is faked. The model,
     temperature, and system-prompt hash are recorded in the run
     metadata printed at the end.
     """
-    api_key = os.environ.get("OPENAI_API_KEY", "")
+    api_key = os.environ.get("GROQ_API_KEY", "")
     if not api_key:
-        print("blocked: OPENAI_API_KEY not set", file=sys.stderr)
-        print("Arm B requires a real LLM call. Set OPENAI_API_KEY and "
+        print("blocked: GROQ_API_KEY not set", file=sys.stderr)
+        print("Arm B requires a real LLM call. Set GROQ_API_KEY and "
               "re-run; no run was performed and no result was recorded.",
               file=sys.stderr)
         return {"outcome": "blocked", "final_state": None, "retries": 0,
                 "failed_step": None, "exit_code": 2}
     import openai  # imported here so Arm A never needs the SDK
 
-    client = openai.OpenAI(api_key=api_key)
+    # Groq exposes an OpenAI-compatible API; the same SDK talks to it
+    # via base_url. Model and key are Groq's, not OpenAI's.
+    client = openai.OpenAI(api_key=api_key,
+                           base_url="https://api.groq.com/openai/v1")
     instruction = (
         "Fulfil synthetic order %s using the provided tools, in the "
         "workflow order create_order, reserve, charge, confirm. "

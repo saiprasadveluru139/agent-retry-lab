@@ -60,10 +60,10 @@ observation_window_s: 60
 # command line overrides this value.
 runs: 30
 
-# Pinned LLM for Arm B (model id + temperature). Recorded in every run
+# Pinned LLM for Arm B (Groq model id + temperature). Recorded in every run
 # log; Arm A ignores these. Temperature 0 is what makes the LLM arm
 # even approximately reproducible (design section 7).
-model: gpt-4o-2024-08-06
+model: llama-3.3-70b-versatile
 temperature: 0
 
 # Base URL of the Java service / gateway, as seen from the host.
