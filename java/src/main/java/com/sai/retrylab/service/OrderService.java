@@ -160,7 +160,9 @@ public class OrderService {
 
         if (config.isBaseline()) {
             // Baseline: no idempotency, no state validation — execute unconditionally.
-            return new StepResult(doExecute(orderId, step, null), false);
+            // No idempotency key: StepExecutor skips the idempotency record
+            // when the key is null (see StepExecutor.execute).
+            return new StepResult(stepExecutor.execute(orderId, step, null), false);
         }
 
         // Protected / stronger.
