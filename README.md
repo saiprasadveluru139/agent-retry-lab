@@ -177,14 +177,24 @@ agent-retry-lab/
 - Docker (for PostgreSQL and Kafka via docker-compose)
 - Python 3.11+
 - `GROQ_API_KEY` environment variable — required for **Arm B only**
-  (the LLM-driven arm). **Arm A needs no key.** No secrets are committed to
-  this repository; the LLM key is supplied via environment variable only.
+  (the LLM-driven arm). **Arm A needs no LLM key.**
+- `AGENT_KEY` environment variable — required for **both arms**: the gateway
+  key the broker sends as `X-Agent-Key`. Lab only: with `LAB_AGENT_KEY`
+  unset on the service, any non-empty value is accepted; use the dev value
+  from `.env.example` (`retrylab-dev`).
+  No secrets are committed to this repository; keys are supplied via
+  environment variables only.
 
 ### Start the services
 
 ```bash
 docker compose up
 ```
+
+Note: Docker creates the bind-mounted `audit/` directory as root if it
+does not exist yet, and the harness (running as your user) cannot write
+run metadata into it. Create it yourself first (`mkdir -p audit`), or
+fix ownership afterwards (`sudo chown -R $(whoami) audit`).
 
 ### Run one experiment
 
